@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Quiz interactivo - Evaluación de viabilidad</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    :root{
+      --verde:#0B7A3E;
+      --verde-claro:#E8F5EC;
+      --verde-acento:#7FE3A8;
+      --negro:#111111;
+      --gris:#f4f4f4;
+      --texto:#222222;
+      --borde:#d8d8d8;
+      --ok:#2e7d32;
+      --error:#b00020;
+      --suave:#edf8f0;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;padding:0;background:var(--gris);font-family:Arial,Helvetica,sans-serif;color:var(--negro)}
+    .wrap{max-width:920px;margin:0 auto;background:#fff;border:1px solid #e1e1e1;overflow:hidden}
+    .hero{background:var(--negro);padding:28px 30px 24px;border-bottom:14px solid var(--verde)}
+    .hero .eyebrow{margin:0 0 10px;font-size:13px;letter-spacing:4px;color:var(--verde-acento);font-weight:800;text-transform:uppercase}
+    .hero h1{margin:0;font-family:Georgia,'Times New Roman',serif;font-size:44px;line-height:1.04;color:#fff;font-weight:700;letter-spacing:-1px}
+    .hero .sub{margin:14px 0 0;font-size:19px;line-height:1.35;color:#fff}
+    .intro{padding:24px 30px 8px}
+    .intro-grid{display:grid;grid-template-columns:2fr 1fr;gap:20px;align-items:start}
+    .intro h2{margin:0 0 8px;font-size:22px;line-height:1.2;font-weight:800}
+    .intro p{margin:0;font-size:16px;line-height:1.55;color:#333}
+    .instruccion{background:var(--verde-claro);padding:16px;border-radius:12px;border-left:6px solid var(--verde)}
+    .instruccion .label{margin:0 0 6px;font-size:12px;letter-spacing:2px;font-weight:800;text-transform:uppercase;color:var(--verde)}
+    .progress-wrap{padding:12px 30px 0}
+    .progress-bg{background:#eee;height:12px;border-radius:20px;overflow:hidden}
+    .progress{width:12.5%;height:12px;background:var(--verde);border-right:2px solid var(--negro);transition:width .25s ease}
+    .contador{margin:8px 0 0;font-size:13px;letter-spacing:2px;text-transform:uppercase;font-weight:800;color:#555}
+    .quiz-area{padding:18px 30px 30px}
+    .card{border:1px solid var(--borde);border-radius:18px;overflow:hidden;background:#fff}
+    .card-inner{padding:22px;border-top:12px solid var(--verde)}
+    .question-head{display:grid;grid-template-columns:58px 1fr;gap:0}
+    .numero{width:46px;height:46px;border:2px solid var(--negro);border-radius:50%;text-align:center;line-height:46px;font-size:18px;font-weight:800}
+    .meta{margin:0 0 6px;color:#555;font-size:13px;letter-spacing:2px;text-transform:uppercase;font-weight:800}
+    .question-title{margin:0;font-size:25px;line-height:1.2;font-weight:800}
+    .icon{float:right;margin-left:8px}
+    .options{margin-top:18px}
+    .option{display:block;width:100%;text-align:left;margin:8px 0;padding:14px 16px;background:#fff;border:1px solid var(--borde);border-radius:12px;font-size:16px;line-height:1.35;cursor:pointer;transition:background .15s,border-color .15s}
+    .option:hover{background:#f3fbf6;border-color:var(--verde)}
+    .option:disabled{cursor:default;opacity:.78}
+    .feedback{display:none;margin-top:16px;padding:14px;border-radius:10px;font-size:15px;line-height:1.45}
+    .feedback.ok{display:block;background:#eaf8ea;border-left:6px solid var(--ok)}
+    .feedback.warn{display:block;background:var(--verde-claro);border-left:6px solid var(--verde)}
+    .feedback.bad{display:block;background:#fdeaea;border-left:6px solid var(--error)}
+    .action{display:none;margin-top:14px;background:var(--negro);color:var(--verde-acento);border:none;padding:12px 20px;border-radius:10px;font-size:15px;font-weight:800;cursor:pointer}
+    .action.show{display:inline-block}
+    .result{background:var(--negro);border-radius:18px;padding:26px;color:#fff}
+    .result .eyebrow{margin:0 0 8px;color:var(--verde-acento);font-size:13px;letter-spacing:3px;text-transform:uppercase;font-weight:800}
+    .result h2{margin:0 0 12px;font-family:Georgia,'Times New Roman',serif;font-size:34px;line-height:1.1;color:#fff;font-weight:700}
+    .result p{margin:0;font-size:17px;line-height:1.55;color:#f2f2f2}
+    .nextbox{margin-top:18px;padding:16px;background:var(--verde-claro);color:var(--negro);border-radius:14px}
+    .result .nextbox p{color:var(--negro)}
+    .reset{display:inline-flex;align-items:center;gap:8px;margin-top:18px;background:#fff;color:var(--negro);border:2px solid var(--verde);padding:12px 20px;border-radius:10px;font-size:15px;font-weight:800;cursor:pointer}
+    @media (max-width:760px){
+      .intro-grid{grid-template-columns:1fr}
+      .hero h1{font-size:36px}
+      .question-title{font-size:22px}
+      .quiz-area,.intro,.progress-wrap{padding-left:18px;padding-right:18px}
+      .hero{padding-left:18px;padding-right:18px}
+    }
+  </style>
+</head>
+<body>
+<div id="quizViabilidad" class="wrap">
+  <div class="hero">
+    <p class="eyebrow">Emprendimiento y Gestión / Semana 07</p>
+    <h1>Quiz interactivo:<br>Evaluación de viabilidad</h1>
+    <p class="sub">Pon a prueba tu criterio antes de emitir el veredicto de la EA2.</p>
+  </div>
+
+  <div class="intro">
+    <div class="intro-grid">
+      <div>
+        <h2>Responde, recibe retroalimentación y fortalece tu informe.</h2>
+        <p>Selecciona una alternativa por pregunta. Si te equivocas, recibirás una pista y tendrás una segunda oportunidad antes de avanzar.</p>
+      </div>
+      <div class="instruccion">
+        <p class="label">Instrucción</p>
+        <p><strong>Elige</strong> la respuesta que mejor sustente una decisión de viabilidad.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="progress-wrap">
+    <div class="progress-bg"><div id="barraProgreso" class="progress"></div></div>
+    <p id="contadorQuiz" class="contador">Pregunta 1 de 8</p>
+  </div>
+
+  <div class="quiz-area">
+    <div id="quizContent"></div>
+  </div>
+</div>
+
+<script>
+const preguntas = [
+  {
+    meta:"Viabilidad técnica",
+    icon:"gear",
+    pregunta:"¿Qué evidencia sustenta mejor que un emprendimiento es técnicamente viable?",
+    opciones:[
+      "El equipo considera que la idea es innovadora.",
+      "Existen recursos, proveedores, procesos y capacidad operativa suficientes para ejecutar la propuesta.",
+      "El nombre de la marca es atractivo.",
+      "El producto tiene buena presentación."
+    ],
+    correcta:1,
+    ok:"La viabilidad técnica se demuestra con recursos, procesos, proveedores y capacidad real de operación.",
+    pista:"Piensa en lo que permite producir o prestar el servicio de forma realista. Inténtalo una vez más."
+  },
+  {
+    meta:"Punto de equilibrio",
+    icon:"chart",
+    pregunta:"Si el punto de equilibrio es 400 unidades, pero la capacidad mensual máxima es 250, ¿qué conclusión es más adecuada?",
+    opciones:[
+      "El proyecto es viable porque tiene ventas proyectadas.",
+      "Existe un riesgo de viabilidad porque la capacidad no permite alcanzar el punto de equilibrio.",
+      "El punto de equilibrio no influye en la decisión.",
+      "Solo se debe aumentar la publicidad."
+    ],
+    correcta:1,
+    ok:"Si la capacidad operativa no permite alcanzar el punto de equilibrio, existe una incoherencia crítica entre operación y finanzas.",
+    pista:"Compara la cantidad necesaria para cubrir costos con la cantidad que realmente puede producirse. Inténtalo una vez más."
+  },
+  {
+    meta:"Presupuesto mínimo viable",
+    icon:"wallet",
+    pregunta:"¿Cuál es la mejor definición de presupuesto mínimo viable?",
+    opciones:[
+      "El presupuesto más bajo posible, aunque omita recursos importantes.",
+      "El monto necesario para iniciar y operar con los recursos indispensables de manera realista.",
+      "El total de ventas esperadas durante el primer año.",
+      "Una lista general de gastos sin cantidades."
+    ],
+    correcta:1,
+    ok:"El presupuesto mínimo viable incluye los recursos indispensables para iniciar y operar sin subestimar necesidades críticas.",
+    pista:"No se trata de gastar lo menos posible, sino de cubrir lo esencial para ejecutar. Inténtalo una vez más."
+  },
+  {
+    meta:"Viabilidad organizacional",
+    icon:"team",
+    pregunta:"¿Qué situación representa un riesgo organizacional?",
+    opciones:[
+      "Cada integrante conoce su rol y sus funciones.",
+      "Una sola persona concentra ventas, operaciones y finanzas sin apoyo ni reemplazo.",
+      "El equipo utiliza herramientas colaborativas.",
+      "Las tareas están distribuidas según capacidades."
+    ],
+    correcta:1,
+    ok:"La dependencia excesiva de una sola persona debilita la continuidad y la capacidad de respuesta del emprendimiento.",
+    pista:"Busca la situación que puede paralizar el proyecto si una persona no está disponible. Inténtalo una vez más."
+  },
+  {
+    meta:"Indicadores financieros",
+    icon:"percent",
+    pregunta:"¿Qué función cumple el margen de contribución dentro de la evaluación de viabilidad?",
+    opciones:[
+      "Indica cuánto aporta cada venta para cubrir costos fijos y generar utilidad.",
+      "Mide la cantidad de integrantes del equipo.",
+      "Define la forma jurídica del negocio.",
+      "Calcula la duración del proceso productivo."
+    ],
+    correcta:0,
+    ok:"El margen de contribución muestra cuánto queda de cada venta después de cubrir los costos variables.",
+    pista:"Relaciona ventas, costos variables y cobertura de costos fijos. Inténtalo una vez más."
+  },
+  {
+    meta:"Coherencia del informe",
+    icon:"link",
+    pregunta:"¿Qué situación debilita más la credibilidad de una EA2?",
+    opciones:[
+      "Presentar una conclusión breve.",
+      "Usar una tabla para organizar la información.",
+      "Mostrar un presupuesto que no coincide con los recursos declarados en la viabilidad técnica.",
+      "Incluir un veredicto al final."
+    ],
+    correcta:2,
+    ok:"Las contradicciones entre presupuesto, recursos y capacidad operativa reducen la calidad del análisis.",
+    pista:"Busca una inconsistencia entre secciones que deberían respaldarse entre sí. Inténtalo una vez más."
+  },
+  {
+    meta:"Veredicto",
+    icon:"traffic",
+    pregunta:"¿Cuándo corresponde el veredicto “viable con ajustes”?",
+    opciones:[
+      "Cuando no existen datos para analizar el proyecto.",
+      "Cuando el emprendimiento tiene potencial, pero presenta condiciones o riesgos que deben corregirse antes de avanzar.",
+      "Cuando todos los resultados son positivos y no existen riesgos.",
+      "Cuando el equipo quiere mantener la idea original."
+    ],
+    correcta:1,
+    ok:"Este veredicto reconoce que el proyecto puede avanzar, pero solo si se atienden riesgos o condiciones pendientes.",
+    pista:"Piensa en una situación intermedia entre avanzar sin cambios y descartar el proyecto. Inténtalo una vez más."
+  },
+  {
+    meta:"Decisión sustentada",
+    icon:"check",
+    pregunta:"¿Cuál es la mejor forma de redactar el veredicto final de la EA2?",
+    opciones:[
+      "El proyecto es viable porque nos gusta la idea.",
+      "El proyecto es viable con ajustes porque el punto de equilibrio es alto, la capacidad actual es limitada y se requiere reducir costos y ampliar producción.",
+      "El proyecto es innovador y seguramente tendrá éxito.",
+      "El proyecto debe continuar porque ya se avanzó mucho."
+    ],
+    correcta:1,
+    ok:"Un buen veredicto integra datos, riesgos y acciones concretas de mejora.",
+    pista:"Busca la opción que use evidencia y proponga ajustes vinculados con el análisis. Inténtalo una vez más."
+  }
+];
+
+let actual = 0;
+let puntaje = 0;
+let intentos = 0;
+let respondida = false;
+
+function iconSVG(type){
+  const base = 'width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="icon"';
+  const icons = {
+    gear:`<svg ${base}><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-2.8 2.8-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.6v.2h-4V21a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1L4.2 17l.1-.1a1.7 1.7 0 0 0 .3-1.9A1.7 1.7 0 0 0 3 14H2.8v-4H3a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1L7 4.2l.1.1A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.6v-.2h4V3a1.7 1.7 0 0 0 1 1.6 1.7 1.7 0 0 0 1.9-.3l.1-.1L19.8 7l-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.6 1h.2v4H21a1.7 1.7 0 0 0-1.6 1z"></path></svg>`,
+    chart:`<svg ${base}><path d="M4 20V10M10 20V4M16 20v-7M3 20h18"></path></svg>`,
+    wallet:`<svg ${base}><path d="M4 7h15a2 2 0 0 1 2 2v9H4z"></path><path d="M4 7l2-3h10l2 3"></path><path d="M15 12h6"></path></svg>`,
+    team:`<svg ${base}><circle cx="8" cy="8" r="3"></circle><circle cx="17" cy="9" r="2.5"></circle><path d="M2 20c1-4 3.5-6 7-6s6 2 7 6"></path><path d="M15 15c3 0 5 1.5 6 5"></path></svg>`,
+    percent:`<svg ${base}><path d="M6 18L18 6"></path><circle cx="7" cy="7" r="2"></circle><circle cx="17" cy="17" r="2"></circle></svg>`,
+    link:`<svg ${base}><path d="M10 13a5 5 0 0 0 7.1 0l1.4-1.4a5 5 0 0 0-7.1-7.1L10.5 5"></path><path d="M14 11a5 5 0 0 0-7.1 0L5.5 12.4a5 5 0 0 0 7.1 7.1l.9-.9"></path></svg>`,
+    traffic:`<svg ${base}><rect x="8" y="2" width="8" height="20" rx="2"></rect><circle cx="12" cy="7" r="1.5"></circle><circle cx="12" cy="12" r="1.5"></circle><circle cx="12" cy="17" r="1.5"></circle></svg>`,
+    check:`<svg ${base}><path d="M20 6L9 17l-5-5"></path><path d="M3 20h18"></path></svg>`
+  };
+  return icons[type] || icons.check;
+}
+
+function renderPregunta(){
+  respondida = false;
+  intentos = 0;
+  const p = preguntas[actual];
+  const num = String(actual+1).padStart(2,"0");
+  document.getElementById("barraProgreso").style.width = ((actual+1)/preguntas.length*100) + "%";
+  document.getElementById("contadorQuiz").textContent = `Pregunta ${actual+1} de ${preguntas.length}`;
+
+  const opciones = p.opciones.map((op,i)=>`
+    <button class="option" type="button" onclick="responder(${i})">${String.fromCharCode(65+i)}. ${op}</button>
+  `).join("");
+
+  document.getElementById("quizContent").innerHTML = `
+    <div class="card">
+      <div class="card-inner">
+        <div class="question-head">
+          <div><div class="numero">${num}</div></div>
+          <div>
+            ${iconSVG(p.icon)}
+            <p class="meta">${p.meta}</p>
+            <h3 class="question-title">${p.pregunta}</h3>
+          </div>
+        </div>
+        <div class="options">${opciones}</div>
+        <div id="feedback" class="feedback"></div>
+        <button id="btnNext" class="action" type="button" onclick="siguiente()">${actual === preguntas.length-1 ? "Ver resultado" : "Siguiente pregunta"}</button>
+      </div>
+    </div>
+  `;
+}
+
+function responder(indice){
+  if(respondida) return;
+  const p = preguntas[actual];
+  const feedback = document.getElementById("feedback");
+  intentos++;
+
+  if(indice === p.correcta){
+    respondida = true;
+    puntaje++;
+    feedback.className = "feedback ok";
+    feedback.innerHTML = `<strong>Respuesta correcta:</strong> ${p.ok}`;
+    bloquearOpciones();
+    document.getElementById("btnNext").classList.add("show");
+  } else {
+    if(intentos < 2){
+      feedback.className = "feedback warn";
+      feedback.innerHTML = `<strong>Inténtalo nuevamente:</strong> ${p.pista}`;
+    } else {
+      respondida = true;
+      feedback.className = "feedback bad";
+      feedback.innerHTML = `<strong>Retroalimentación:</strong> ${p.ok}`;
+      bloquearOpciones();
+      document.getElementById("btnNext").classList.add("show");
+    }
+  }
+}
+
+function bloquearOpciones(){
+  document.querySelectorAll(".option").forEach(btn=>{
+    btn.disabled = true;
+    btn.style.cursor = "default";
+    btn.style.opacity = ".75";
+  });
+}
+
+function siguiente(){
+  if(actual < preguntas.length-1){
+    actual++;
+    renderPregunta();
+    mantenerVista();
+  } else {
+    renderResultado();
+    mantenerVista();
+  }
+}
+
+function renderResultado(){
+  document.getElementById("barraProgreso").style.width = "100%";
+  document.getElementById("contadorQuiz").textContent = "Quiz completado";
+
+  let mensaje = "";
+  if(puntaje >= 7){
+    mensaje = "Tu criterio de evaluación está bien encaminado para sustentar el veredicto de la EA2.";
+  } else if(puntaje >= 5){
+    mensaje = "Tienes una base adecuada, pero conviene revisar la relación entre datos, riesgos y veredicto.";
+  } else {
+    mensaje = "Revisa nuevamente los criterios de viabilidad antes de cerrar tu informe.";
+  }
+
+  document.getElementById("quizContent").innerHTML = `
+    <div class="result">
+      <p class="eyebrow">Resultado</p>
+      <h2>¡Quiz completado!</h2>
+      <p>Puntaje obtenido: <strong>${puntaje} de ${preguntas.length}</strong>. ${mensaje}</p>
+      <div class="nextbox">
+        <p style="margin:0;font-size:16px;line-height:1.5;"><strong>Siguiente paso:</strong> usa la retroalimentación para revisar la matriz de viabilidad y el veredicto grupal de tu EA2.</p>
+      </div>
+      <button class="reset" type="button" onclick="reiniciarQuiz()">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 12a9 9 0 1 0 3-6.7"></path><path d="M3 4v6h6"></path>
+        </svg>
+        Reiniciar cuestionario
+      </button>
+    </div>
+  `;
+}
+
+function reiniciarQuiz(){
+  actual = 0;
+  puntaje = 0;
+  intentos = 0;
+  respondida = false;
+  renderPregunta();
+  mantenerVista();
+}
+
+function mantenerVista(){
+  const area = document.getElementById("contadorQuiz");
+  if(area){ area.scrollIntoView({behavior:"smooth", block:"start"}); }
+}
+
+renderPregunta();
+</script>
+</body>
+</html>
